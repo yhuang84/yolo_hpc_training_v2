@@ -1,0 +1,64 @@
+# ============================================================================
+# YOLO Training & HPC Configuration
+# Configure both training parameters and HPC resources
+# ============================================================================
+
+# ============================================================================
+# 🔥 Core Training Parameters (change every run)
+# ============================================================================
+
+run_name: "Fire_nano_640_yolo10_1113_baseline"
+data_yaml: "/share/scaiproject/yihan_project/yolov12-main/train.yaml"
+model: "yolov10n.pt"
+epochs: 300
+image_size: 640
+batch_size: 32
+device: "0,1"
+
+# ============================================================================
+# 📊 Training Optimization Parameters
+# ============================================================================
+
+cache: "disk"
+patience: 50
+save_period: 100
+close_mosaic: 10
+val: true
+project: "/share/scaiproject/yihan_project/yolov12-main/runs/detect"
+exist_ok: true
+save: true
+
+# ============================================================================
+# 🖥️ HPC Job Configuration
+# ============================================================================
+
+job_name: "yolo_training"
+queue: "short_gpu"
+time_limit: "1:58"  
+# Changed to 1 hour
+
+# ============================================================================
+# 💻 Compute Resources
+# ============================================================================
+
+num_cpus: 4
+num_gpus: 2
+gpu_mode: "shared"
+gpu_mps: "no"
+memory: "40GB"
+work_dir: "/share/scaiproject/yihan_project/yolov12-main"
+
+# ============================================================================
+# 📝 Logging Configuration
+# ============================================================================
+
+output_log: "/share/scaiproject/yihan_project/yolov12-main/logs/output_%J.txt"
+error_log: "/share/scaiproject/yihan_project/yolov12-main/logs/error_%J.txt"
+
+# ============================================================================
+# 🔄 Auto Resubmission Configuration
+# ============================================================================
+
+auto_resubmit: true
+resubmit_before_end: 120  
+# Submit 2 minutes before end

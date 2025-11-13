@@ -9,7 +9,12 @@
 
 run_name: "Fire_nano_640_yolo10_1113_baseline"
 data_yaml: "/share/scaiproject/yihan_project/yolov12-main/train.yaml"
+
+# Model can be either:
+#   - Pretrained model: "yolov10n.pt", "yolov11s.pt", etc.
+#   - Custom architecture: "yolov12.yaml" or path to your custom YAML
 model: "yolov10n.pt"
+
 epochs: 300
 image_size: 640
 batch_size: 32

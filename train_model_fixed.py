@@ -235,7 +235,8 @@ def print_system_info(config, effective_device):
         print(f"Using Device(s): {effective_device}")
     
     print(f"\n📊 Training Configuration:")
-    print(f"  - Model: {config['model']}")
+    model_type = "Custom YAML" if config['model'].endswith('.yaml') else "Pretrained"
+    print(f"  - Model: {config['model']} ({model_type})")
     print(f"  - Epochs: {config['epochs']}")
     print(f"  - Batch Size: {config['batch_size']}")
     
@@ -318,8 +319,13 @@ def train_yolo(config):
         model = YOLO(str(checkpoint_path))
         use_resume = True
     else:
-        print(f"🆕 Starting new training: {config['model']}\n")
-        model = YOLO(config['model'])
+        model_path = config['model']
+        if model_path.endswith('.yaml'):
+            print(f"🆕 Starting new training with custom architecture: {model_path}")
+            print(f"   Building model from YAML definition\n")
+        else:
+            print(f"🆕 Starting new training with pretrained model: {model_path}\n")
+        model = YOLO(model_path)
         use_resume = False
     
     # Setup auto-resubmit timer

@@ -11,17 +11,19 @@ echo "=============================================="
 echo "🔍 YOLO Model Validation"
 echo "=============================================="
 
-# Default values (can be overridden by command line arguments)
-MODEL="${1:-v11fire.pt}"
-DATA="${2:-firevalidate.yaml}"
-IMGSZ="${3:-640}"
-
-# Get the work directory from config if it exists
+# Get configuration from config.yaml if it exists
 if [ -f "config.yaml" ]; then
     WORK_DIR=$(python3 -c "import yaml; print(yaml.safe_load(open('config.yaml'))['work_dir'])" 2>/dev/null || echo ".")
+    DEFAULT_DATA=$(python3 -c "import yaml; print(yaml.safe_load(open('config.yaml'))['data_yaml'])" 2>/dev/null || echo "train.yaml")
 else
     WORK_DIR="."
+    DEFAULT_DATA="train.yaml"
 fi
+
+# Default values (can be overridden by command line arguments)
+MODEL="${1:-v11fire.pt}"
+DATA="${2:-$DEFAULT_DATA}"
+IMGSZ="${3:-640}"
 
 echo "Validation Configuration:"
 echo "  - Model: $MODEL"

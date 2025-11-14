@@ -1,0 +1,60 @@
+# ============================================================================
+# YOLO Model Validation Configuration
+# Use this config for validating trained models
+# ============================================================================
+
+# ============================================================================
+# 🎯 Validation Parameters
+# ============================================================================
+
+# Model to validate (can be .pt file or checkpoint)
+# This can be a relative or absolute path
+# If relative, the script will search in multiple locations
+model: "runs/detect/11_13_yolo12n_CBAM_nano_scaled_t4/weights/best.pt"
+
+# Dataset configuration
+# Update this to your actual data.yaml path
+data_yaml: "/share/scaiproject/yihan_project/yolov12-main/train.yaml"
+
+# Validation settings
+task: "detect"
+mode: "val"
+imgsz: 640
+batch: 32
+conf: 0.001       # Confidence threshold (lower = more detections)
+iou: 0.6          # IoU threshold for NMS
+max_det: 300      # Maximum detections per image
+
+# Output settings
+save_json: false   # Save results to JSON
+save_hybrid: false # Save hybrid labels
+plots: true        # Generate plots
+verbose: true      # Verbose output
+
+# Device
+device: "0"        # GPU device (use "0,1" for multi-GPU)
+
+# ============================================================================
+# 📊 Advanced Validation Options (optional)
+# ============================================================================
+
+split: "val"       # Dataset split to use (train/val/test)
+rect: false        # Rectangular validation
+half: false        # Use FP16 half-precision
+dnn: false         # Use OpenCV DNN backend
+
+# ============================================================================
+# 📁 Alternative Model Paths (for reference)
+# ============================================================================
+# You can specify multiple potential paths for the model:
+# - Relative paths (searched in multiple locations):
+#   model: "runs/detect/experiment_name/weights/best.pt"
+#
+# - Absolute paths (used directly):
+#   model: "/gpfs_common/share03/scaiproject/yihan_project/yolov12-main/runs/detect/experiment/weights/best.pt"
+#
+# The validation script will automatically search for the model in:
+# 1. Current directory
+# 2. Script directory
+# 3. Parent directories
+# 4. Common HPC paths

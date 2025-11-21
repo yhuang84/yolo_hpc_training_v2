@@ -9,6 +9,23 @@ Date: 2025-11-11
 import os
 import sys
 import yaml
+
+# CRITICAL: Set CUDA_VISIBLE_DEVICES BEFORE importing torch
+# PyTorch caches CUDA device info at import time, so this must be done first
+def _setup_cuda_devices_early():
+    """Set up CUDA devices before torch import based on config"""
+    config_file = sys.argv[1] if len(sys.argv) > 1 else 'config.yaml'
+    try:
+        with open(config_file, 'r', encoding='utf-8') as f:
+            config = yaml.safe_load(f)
+        device_str = str(config.get('device', '0'))
+        if device_str.lower() != 'cpu':
+            os.environ["CUDA_VISIBLE_DEVICES"] = device_str
+    except Exception:
+        pass  # If config can't be read, let torch use defaults
+
+_setup_cuda_devices_early()
+
 import torch
 from ultralytics import YOLO
 from pathlib import Path
@@ -256,20 +273,20 @@ def train_yolo(config):
     """Train YOLO model - Multi-GPU Fixed Version"""
     
     setup_environment()
-    
-    # GPU setup - Support multiple GPUs
+
+    # GPU setup - CUDA_VISIBLE_DEVICES was already set before torch import
+    # Now we just need to determine the effective device indices for YOLO
     requested = str(config.get('device', '0'))
-    
+
     # Parse device string (e.g., "0", "0,1", "0,1,2,3")
-    if ',' in requested:
-        # Multiple GPUs
+    if requested.lower() == 'cpu':
+        effective_device = 'cpu'
+    elif ',' in requested:
+        # Multiple GPUs - use 0-indexed after CUDA_VISIBLE_DEVICES remapping
         requested_ids = [d.strip() for d in requested.split(',') if d.strip()]
-        os.environ["CUDA_VISIBLE_DEVICES"] = ','.join(requested_ids)
-        # For YOLO, use indices after CUDA_VISIBLE_DEVICES mapping
         effective_device = ','.join(str(i) for i in range(len(requested_ids)))
     else:
         # Single GPU
-        os.environ["CUDA_VISIBLE_DEVICES"] = requested.strip()
         effective_device = "0"
     
     # Get script directory
